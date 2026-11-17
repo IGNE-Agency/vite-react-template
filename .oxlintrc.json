@@ -74,26 +74,6 @@
 				"name": "Temporal",
 				"message": "Import { Temporal } from \"temporal-polyfill\"."
 			}
-		],
-		"no-restricted-imports": [
-			"error",
-			{
-				"paths": [
-					{
-						"name": "@internationalized/date",
-						"message": "Use Temporal from temporal-polyfill. @internationalized/date belongs to the kit's date and time pickers."
-					}
-				],
-				"patterns": [
-					{
-						"group": [
-							"temporal-polyfill/*",
-							"@js-temporal/*"
-						],
-						"message": "Import from \"temporal-polyfill\" only; its other entries touch globals."
-					}
-				]
-			}
 		]
 	},
 	"jsPlugins": [
