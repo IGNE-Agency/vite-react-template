@@ -20,6 +20,7 @@ import { zLoginRequest } from "lib/heyapi/zod.gen";
 import * as m from "lib/paraglide/messages";
 import { makePageTitle } from "lib/title";
 import { z } from "zod";
+
 import style from "./login.module.scss";
 
 const loginSearchSchema = z.object({

@@ -3,7 +3,6 @@ import { useMutation } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { ErrorText } from "components/error-text/error-text";
 import { Button, Form } from "components/form";
-import formStyle from "components/form/form.module.scss";
 import { H1 } from "components/heading/heading";
 import { useAppForm } from "lib/forms";
 import {
@@ -14,7 +13,9 @@ import type { ValidationError } from "lib/heyapi";
 import { makePageTitle } from "lib/title";
 import { useState } from "react";
 import { z } from "zod";
+
 import style from "./form-example.module.scss";
+import formStyle from "components/form/form.module.scss";
 
 // Note: this whole file is an example, you should always prefer to use generated schema's
 // and messages/labels translated through paraglide.

@@ -1,5 +1,6 @@
 import { clsx } from "clsx";
 import { Fragment, type HTMLAttributes } from "react";
+
 import style from "./error-text.module.scss";
 
 export type ErrorProp = string | string[];

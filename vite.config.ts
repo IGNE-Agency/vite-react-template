@@ -5,6 +5,7 @@ import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
 import https from "vite-plugin-mkcert";
 import svgr from "vite-plugin-svgr";
+
 import packageJson from "./package.json" with { type: "json" };
 import inlangSettings from "./project.inlang/settings.json" with { type: "json" };
 import { translatedPathnames } from "./router-i18n.ts";

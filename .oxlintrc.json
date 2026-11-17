@@ -62,6 +62,10 @@
 		"react/use-memo": "error",
 		"react/void-use-memo": "error",
 		"import/namespace": "off",
+		"import/no-duplicates": [
+			"error",
+			{ "preferInline": true }
+		],
 		"immutable/require-readonly": "error",
 		"import/no-unassigned-import": [
 			"error",

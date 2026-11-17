@@ -14,6 +14,7 @@ import {
 	locales,
 	setLocale,
 } from "lib/paraglide/runtime";
+
 import style from "./app-header.module.scss";
 
 const links = linkOptions([

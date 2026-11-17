@@ -12,6 +12,7 @@
 	"endOfLine": "lf",
 	"printWidth": 60,
 	"sortPackageJson": true,
+	"sortImports": true,
 	"ignorePatterns": [
 		".claude",
 		"dist",

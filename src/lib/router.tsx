@@ -8,6 +8,7 @@ import {
 	deLocalizeUrl,
 	localizeUrl,
 } from "lib/paraglide/runtime";
+
 import { routeTree } from "../routeTree.gen";
 
 export type RouterContext = Readonly<{
