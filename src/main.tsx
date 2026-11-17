@@ -7,6 +7,7 @@ import { getLocale } from "lib/paraglide/runtime";
 import { AppRouter } from "lib/router";
 import { StrictMode, Suspense, useEffect } from "react";
 import { createRoot } from "react-dom/client";
+
 import "style/main.scss";
 
 const rootElement = document.getElementById("root");
@@ -19,6 +20,10 @@ if (!rootElement) {
 
 const root = createRoot(rootElement);
 
+const renderError = (error: Error) => (
+	<pre>{error.toString()}</pre>
+);
+
 const App = () => {
 	const locale = getLocale();
 
@@ -29,12 +34,10 @@ const App = () => {
 
 	return (
 		<StrictMode>
-			<ErrorBoundary
-				fallback={(error) => <pre>{error.toString()}</pre>}
-			>
+			<ErrorBoundary fallback={renderError}>
 				<Suspense fallback={<LoadingIndicator />}>
 					<QueryClientProvider client={queryClient}>
-						<AppRouter queryClient={queryClient} />
+						<AppRouter />
 					</QueryClientProvider>
 				</Suspense>
 			</ErrorBoundary>

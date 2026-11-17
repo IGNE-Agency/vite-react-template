@@ -15,6 +15,7 @@ import {
 	shouldRedirect,
 } from "lib/paraglide/runtime";
 import type { RouterContext } from "lib/router";
+
 import style from "./not-found.module.scss";
 
 const NotFoundPage = () => (
@@ -57,7 +58,7 @@ export const Route =
 				<Scripts />
 			</>
 		),
-		errorComponent: (error) => (
+		errorComponent: error => (
 			<ErrorComponent error={error} />
 		),
 		notFoundComponent: NotFoundPage,
