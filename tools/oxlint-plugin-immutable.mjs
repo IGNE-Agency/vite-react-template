@@ -1,39 +1,45 @@
 // The `immutable` lint plugin, loaded by `.oxlintrc.json` via `jsPlugins`.
 // Plain JS, because oxlint does not export its plugin types for consumers.
 
-const isReadonlyWrapper = node =>
-	node.type === "TSTypeReference" &&
+const isReference = (node, name) =>
 	node.typeName.type === "Identifier" &&
-	node.typeName.name === "Readonly";
+	node.typeName.name === name;
 
-const hasMutableProperty = node =>
-	node.members.some(
-		member =>
-			member.type === "TSPropertySignature" &&
-			!member.readonly,
-	);
+const isMutableMember = member =>
+	(member.type === "TSPropertySignature" ||
+		member.type === "TSIndexSignature") &&
+	!member.readonly;
 
-/**
- * Collects the object types within a declared type that hold at least one
- * mutable property, walking what a type is composed of: unions, intersections,
- * parentheses, array elements and the type arguments of a reference.
- *
- * `covered` tracks an enclosing `Readonly<…>`. It applies to that type's own
- * properties and no deeper, because `Readonly` is shallow: the inner literal of
- * `Readonly<{ a: { b: string } }>` stays mutable and is still reported.
- */
-const collectMutableLiterals = (node, found, covered) => {
+const isReadonlyMapped = node =>
+	node.readonly === true || node.readonly === "+";
+
+const wrapInReadonly = node => fixer => [
+	fixer.insertTextBefore(node, "Readonly<"),
+	fixer.insertTextAfter(node, ">"),
+];
+
+const objectProblem = node => ({
+	node,
+	message:
+		"Object type is mutable. Wrap it in `Readonly<…>`.",
+	fix: wrapInReadonly(node),
+});
+
+const collectProblems = (node, found, covered) => {
 	if (!node) {
 		return found;
 	}
 	switch (node.type) {
 		case "TSTypeLiteral":
-			if (!covered && hasMutableProperty(node)) {
-				found.push(node);
+			if (!covered && node.members.some(isMutableMember)) {
+				found.push(objectProblem(node));
 			}
 			for (const member of node.members) {
-				if (member.type === "TSPropertySignature") {
-					collectMutableLiterals(
+				if (
+					member.type === "TSPropertySignature" ||
+					member.type === "TSIndexSignature"
+				) {
+					collectProblems(
 						member.typeAnnotation?.typeAnnotation,
 						found,
 						false,
@@ -41,29 +47,63 @@ const collectMutableLiterals = (node, found, covered) => {
 				}
 			}
 			return found;
-		case "TSUnionType":
-		case "TSIntersectionType":
-			for (const part of node.types) {
-				collectMutableLiterals(part, found, covered);
+		case "TSMappedType":
+			if (!covered && !isReadonlyMapped(node)) {
+				found.push(objectProblem(node));
 			}
-			return found;
-		case "TSParenthesizedType":
-			return collectMutableLiterals(
+			return collectProblems(
 				node.typeAnnotation,
 				found,
-				covered,
+				false,
 			);
 		case "TSArrayType":
-			return collectMutableLiterals(
+			return collectProblems(
 				node.elementType,
 				found,
 				false,
 			);
+		case "TSTupleType":
+			for (const element of node.elementTypes) {
+				collectProblems(element, found, false);
+			}
+			return found;
+		case "TSNamedTupleMember":
+			return collectProblems(
+				node.elementType,
+				found,
+				false,
+			);
+		case "TSOptionalType":
+		case "TSRestType":
+			return collectProblems(
+				node.typeAnnotation,
+				found,
+				false,
+			);
+		case "TSTypeOperator":
+			return node.operator === "readonly"
+				? collectProblems(node.typeAnnotation, found, false)
+				: found;
+		case "TSUnionType":
+		case "TSIntersectionType":
+			for (const part of node.types) {
+				collectProblems(part, found, covered);
+			}
+			return found;
+		case "TSParenthesizedType":
+			return collectProblems(
+				node.typeAnnotation,
+				found,
+				covered,
+			);
 		case "TSTypeReference": {
-			const wraps = isReadonlyWrapper(node);
+			if (!covered && isReference(node, "Record")) {
+				found.push(objectProblem(node));
+			}
+			const wraps = isReference(node, "Readonly");
 			for (const argument of node.typeArguments?.params ??
 				[]) {
-				collectMutableLiterals(argument, found, wraps);
+				collectProblems(argument, found, wraps);
 			}
 			return found;
 		}
@@ -78,28 +118,25 @@ const requireReadonly = {
 		fixable: "code",
 		docs: {
 			description:
-				"Require a declared object type to be immutable by wrapping it in `Readonly<…>`. Opt out per line with `// oxlint-disable-next-line immutable/require-readonly`.",
+				"Require the object types a type alias declares or a variable is annotated with, records, mapped types and index signatures included, to be immutable by wrapping them in `Readonly<…>`. Opt out per line with `// oxlint-disable-next-line immutable/require-readonly`.",
 		},
 	},
 	create(context) {
+		const check = type => {
+			for (const problem of collectProblems(
+				type,
+				[],
+				false,
+			)) {
+				context.report(problem);
+			}
+		};
 		return {
 			TSTypeAliasDeclaration(node) {
-				const literals = collectMutableLiterals(
-					node.typeAnnotation,
-					[],
-					false,
-				);
-				for (const literal of literals) {
-					context.report({
-						node: literal,
-						message:
-							"Object type is mutable. Wrap it in `Readonly<…>`.",
-						fix: fixer => [
-							fixer.insertTextBefore(literal, "Readonly<"),
-							fixer.insertTextAfter(literal, ">"),
-						],
-					});
-				}
+				check(node.typeAnnotation);
+			},
+			VariableDeclarator(node) {
+				check(node.id.typeAnnotation?.typeAnnotation);
 			},
 		};
 	},
