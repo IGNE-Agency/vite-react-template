@@ -3,6 +3,7 @@ import {
 	createRouter,
 	RouterProvider,
 } from "@tanstack/react-router";
+import RouteError from "components/route-error/route-error";
 import { queryClient } from "lib/api";
 import {
 	deLocalizeUrl,
@@ -19,6 +20,7 @@ const router = createRouter({
 	routeTree,
 	context: { queryClient },
 	defaultPreload: "intent",
+	defaultErrorComponent: RouteError,
 	rewrite: {
 		input: ({ url }) => deLocalizeUrl(url),
 		output: ({ url }) => localizeUrl(url),
