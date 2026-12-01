@@ -3,7 +3,6 @@ import * as m from "lib/paraglide/messages";
 /**
  * Try to get an error message from an unknown value
  * Useful for catch situations or poorly typed api's
- * TODO: Update this to accomodate (changes in) the project
  */
 export const parseErrorString = (
 	value: unknown,
