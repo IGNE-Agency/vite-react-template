@@ -28,9 +28,7 @@ export class LoginPage {
 
 	async signIn({ email, password }: Credentials) {
 		await this.emailInput().fill(email);
-		await this.page
-			.getByLabel(this.copy.loginPassword)
-			.fill(password);
+		await this.passwordInput().fill(password);
 		await this.page
 			.getByRole("button", { name: this.copy.loginSubmit })
 			.click();
@@ -50,6 +48,20 @@ export class LoginPage {
 			"aria-invalid",
 			"true",
 		);
+	}
+
+	/** Required fields are labelled without the "optional" marker. */
+	async expectCredentialsRequired() {
+		await expect(this.emailInput()).toHaveAccessibleName(
+			this.copy.loginEmail,
+		);
+		await expect(this.passwordInput()).toHaveAccessibleName(
+			this.copy.loginPassword,
+		);
+	}
+
+	private passwordInput() {
+		return this.page.getByLabel(this.copy.loginPassword);
 	}
 
 	private emailInput() {

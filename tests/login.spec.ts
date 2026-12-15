@@ -18,6 +18,14 @@ test.describe("login", () => {
 		await appPage.expectHeading("homeTitle", TEST_LOCALE);
 	});
 
+	test("email and password are not marked optional", async ({
+		loginPage,
+	}) => {
+		await loginPage.goto();
+
+		await loginPage.expectCredentialsRequired();
+	});
+
 	test("sends the entered credentials to the login endpoint", async ({
 		loginPage,
 		api,
