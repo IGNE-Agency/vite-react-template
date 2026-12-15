@@ -69,6 +69,7 @@ const LoginPage = () => {
 						<field.Input
 							label={m.login_email()}
 							autoComplete="email"
+							required
 						/>
 					)}
 				</form.AppField>
@@ -79,6 +80,7 @@ const LoginPage = () => {
 								type="password"
 								label={m.login_password()}
 								autoComplete="current-password"
+								required
 							/>
 						)}
 					</form.AppField>

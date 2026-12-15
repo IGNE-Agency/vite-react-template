@@ -18,13 +18,13 @@ client.setConfig({
 // TODO: THIS IS FAKE API HANDLING TO MAKE THE TEMPLATE
 // WORK, PLEASE REMOVE THIS AND SET YOUR PROXY TO YOUR
 // ACTUAL BACKEND.
-client.interceptors.response.use(async res => {
+// document.cookie rather than cookieStore, which is not baseline widely available
+const FAKE_AUTH_COOKIE = "FAKE_AUTH=yep";
+
+client.interceptors.response.use(res => {
 	// FAKE LOGIN
 	if (res.url.endsWith("/api/auth/login")) {
-		await cookieStore.set({
-			name: "FAKE_AUTH",
-			value: "yep",
-		});
+		document.cookie = `${FAKE_AUTH_COOKIE}; path=/; SameSite=Lax`;
 		return new Response("", {
 			status: 200,
 			statusText: "OK",
@@ -32,7 +32,7 @@ client.interceptors.response.use(async res => {
 	}
 	// FAKE LOGUT
 	if (res.url.endsWith("/api/auth/logout")) {
-		await cookieStore.delete("FAKE_AUTH");
+		document.cookie = "FAKE_AUTH=; path=/; max-age=0";
 		return new Response("", {
 			status: 200,
 			statusText: "OK",
@@ -40,7 +40,9 @@ client.interceptors.response.use(async res => {
 	}
 	// FAKE USER
 	if (res.url.endsWith("/api/users/current")) {
-		if (await cookieStore.get("FAKE_AUTH")) {
+		if (
+			document.cookie.split("; ").includes(FAKE_AUTH_COOKIE)
+		) {
 			return new Response("{email:'user@example.com'}", {
 				status: 200,
 				statusText: "OK",
