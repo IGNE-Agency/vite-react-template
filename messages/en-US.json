@@ -9,8 +9,27 @@
 
 	"nav_logout": "Log out",
 	"nav_language": "Language",
+	"nav_form_example": "Form",
 
 	"home_title": "Home",
+
+	"form_example_title": "Form example",
+	"form_example_email": "Your e-mail",
+	"form_example_postal_code": "Postal code",
+	"form_example_postal_code_invalid": "Enter a valid postal code",
+	"form_example_house_number": "House number",
+	"form_example_house_number_addition": "Addition",
+	"form_example_agree_label": "You have to agree to this!",
+	"form_example_agree": "Sure, whatever dude.",
+	"form_example_options": "Pick your options",
+	"form_example_options_min": "Pick at least one option",
+	"form_example_option_apples": "I like apples!",
+	"form_example_option_puppies": "I like puppies very much!",
+	"form_example_option_squirrels": "I eat squirrels!",
+	"form_example_submit": "Submit",
+	"form_example_toggle_disabled": "Toggle disabled state",
+	"form_example_success": "Success!",
+	"form_example_dev_hint": "DEV: to successfully submit, update the call to {#code}{fn}{/code} in the mutation.",
 
 	"login_title": "Login",
 	"login_email": "Email address",
