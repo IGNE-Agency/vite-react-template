@@ -1,3 +1,4 @@
+import { ParaglideMessage } from "@inlang/paraglide-js-react";
 import { revalidateLogic } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
@@ -10,27 +11,27 @@ import {
 	mutateAndValidate,
 } from "lib/forms/validation-helpers";
 import type { ValidationError } from "lib/heyapi";
+import * as m from "lib/paraglide/messages";
 import { makePageTitle } from "lib/title";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { z } from "zod";
 
 import style from "./form-example.module.scss";
 import formStyle from "components/form/form.module.scss";
 
-// Note: this whole file is an example, you should always prefer to use generated schema's
-// and messages/labels translated through paraglide.
+// Note: this whole file is an example, you should always prefer to use generated schema's.
 // The main takeaway of this page is to show how to use tanstack form AppFields and showing errors!
 const validationSchema = z.object({
 	email: z.email(),
 	postalCode: z.string().regex(/\d{4}\s?[a-zA-Z]{2}/, {
-		error: "Vul een geldige postcode in",
+		error: () => m.form_example_postal_code_invalid(),
 	}),
 	houseNumber: z.string().regex(/\d+/),
 	houseNumberAdd: z.string(),
 	agree: z.literal<boolean>(true),
-	options: z
-		.array(z.string())
-		.min(1, "Kies minimaal één optie"),
+	options: z.array(z.string()).min(1, {
+		error: () => m.form_example_options_min(),
+	}),
 });
 type ValidationType = z.infer<typeof validationSchema>;
 
@@ -78,6 +79,10 @@ const fakeSubmit = async (_value: unknown, ok = true) =>
 
 // ---
 
+const Code = ({ children }: { children?: ReactNode }) => (
+	<code className={style.code}>{children}</code>
+);
+
 const FormTest = () => {
 	const [disabled, setDisabled] = useState(false);
 	const { allOptions } = Route.useLoaderData();
@@ -112,7 +117,7 @@ const FormTest = () => {
 
 	return (
 		<div className={style.page}>
-			<H1 size="medium">Form example</H1>
+			<H1 size="medium">{m.form_example_title()}</H1>
 
 			<Form
 				className={formStyle.form}
@@ -124,7 +129,7 @@ const FormTest = () => {
 				<form.AppField name="email">
 					{field => (
 						<field.Input
-							label="Your e-mail"
+							label={m.form_example_email()}
 							autoComplete="email"
 						/>
 					)}
@@ -137,17 +142,26 @@ const FormTest = () => {
 				<div className={style.address}>
 					<form.AppField name="postalCode">
 						{field => (
-							<field.Input label="Postal code" noError />
+							<field.Input
+								label={m.form_example_postal_code()}
+								noError
+							/>
 						)}
 					</form.AppField>
 					<form.AppField name="houseNumber">
 						{field => (
-							<field.Input label="House number" noError />
+							<field.Input
+								label={m.form_example_house_number()}
+								noError
+							/>
 						)}
 					</form.AppField>
 					<form.AppField name="houseNumberAdd">
 						{field => (
-							<field.Input label="Addition" noError />
+							<field.Input
+								label={m.form_example_house_number_addition()}
+								noError
+							/>
 						)}
 					</form.AppField>
 					<form.Subscribe
@@ -171,8 +185,8 @@ const FormTest = () => {
 				<form.AppField name="agree">
 					{field => (
 						<field.Checkbox
-							fieldLabel="You have to agree to this!"
-							label="Sure, whatever dude."
+							fieldLabel={m.form_example_agree_label()}
+							label={m.form_example_agree()}
 							required
 						/>
 					)}
@@ -181,28 +195,34 @@ const FormTest = () => {
 				<form.AppField name="options">
 					{field => (
 						<field.CheckboxGroup
-							fieldLabel="Pick your options"
+							fieldLabel={m.form_example_options()}
 							items={allOptions}
 						/>
 					)}
 				</form.AppField>
 
-				<Button type="submit">Submit</Button>
+				<Button type="submit">
+					{m.form_example_submit()}
+				</Button>
 			</Form>
 			<Button
 				type="button"
 				onClick={() => setDisabled(d => !d)}>
-				Toggle disabled state
+				{m.form_example_toggle_disabled()}
 			</Button>
 			{!mutation.isSuccess && (
 				<p className={style.devMessage}>
-					DEV: to successfully submit, update the call to{" "}
-					<code className={style.code}>fakeSubmit</code> in
-					the mutation.
+					<ParaglideMessage
+						message={m.form_example_dev_hint}
+						inputs={{ fn: "fakeSubmit" }}
+						markup={{ code: Code }}
+					/>
 				</p>
 			)}
 			{mutation.isSuccess && (
-				<p className={style.success}>Success!</p>
+				<p className={style.success}>
+					{m.form_example_success()}
+				</p>
 			)}
 		</div>
 	);
@@ -210,18 +230,26 @@ const FormTest = () => {
 
 export const Route = createFileRoute("/_app/form-example")({
 	head: () => ({
-		meta: [{ title: makePageTitle("Form test") }],
+		meta: [
+			{ title: makePageTitle(m.form_example_title()) },
+		],
 	}),
 	component: FormTest,
 	loader: () => ({
 		// Suppose options are set by cms
 		allOptions: [
-			{ label: "I like apples!", value: "apples" },
 			{
-				label: "I like puppies very much!",
+				label: m.form_example_option_apples(),
+				value: "apples",
+			},
+			{
+				label: m.form_example_option_puppies(),
 				value: "puppies",
 			},
-			{ label: "I eat squirrels!", value: "squirrels" },
+			{
+				label: m.form_example_option_squirrels(),
+				value: "squirrels",
+			},
 		],
 	}),
 });

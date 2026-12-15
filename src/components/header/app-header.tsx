@@ -26,7 +26,7 @@ const links = linkOptions([
 	{
 		to: "/form-example",
 		icon: "📋",
-		label: () => "Form",
+		label: m.nav_form_example,
 	},
 ]);
 
