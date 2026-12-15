@@ -12,6 +12,10 @@ src/lib/paraglide
 **/*.gen.*
 **/*.tsbuildinfo
 
+# Playwright
+test-results
+playwright-report
+
 # Environment
 *.env*
 !.env.example
