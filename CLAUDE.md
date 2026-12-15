@@ -20,7 +20,7 @@ You are working in a production TypeScript + React repository. Make safe, minima
 | UI primitives | `@base-ui/react` |
 | Styling | CSS Modules + SCSS (`sass`) |
 | i18n | `@inlang/paraglide-js` |
-| Testing | None installed |
+| Testing | Playwright, end to end, in `tests/` |
 
 ---
 
@@ -29,7 +29,8 @@ You are working in a production TypeScript + React repository. Make safe, minima
 Before finishing any task, run in order:
 
 ```
-bun fix   # Auto-fix formatting, then type-check
+bun fix            # Auto-fix formatting, then type-check
+bun run test:e2e   # Build, then run the Playwright suite against `vite preview`
 ```
 
 Never bypass hooks or suggest `--no-verify`.
@@ -113,6 +114,16 @@ Before implementing any interactive widget (dialog, popover, menu, select, check
 
 ## Tests
 
+Playwright, end to end, in `tests/`. Specs drive the app through page objects in `tests/pom/`, which come in as fixtures from `tests/fixtures.ts`. A spec body reads as prose: no locators and no waits in it.
+
 - Only write tests if similar tests already exist, or explicitly asked to
-- Never use snapshots
-- Never write unit tests for components
+- Test the contract, not the implementation: what a user sees and does, the requests that leave the browser, and where the app goes next. Never class names, DOM structure, component names or state.
+- Locate by role, label and text. Never by class name or a CSS path.
+- Copy comes from the Paraglide messages through `tests/locale.ts`. Never retype it in a test.
+- Run against the real backend once the project has one, and intercept only what it will not do on demand, such as a fault. Until then the suite runs against the fake API in `src/lib/api.ts`.
+- No fixed sleeps and no retries around an action. Wait on a condition.
+- Every test runs alone, in any order, more than once. Titles state the behaviour, not the mechanism.
+- Never write a passing test that asserts wrong behaviour: it reads as the specification. A known defect is a `test.fixme` that asserts the correct behaviour.
+- A new route is added to the `pages` record in `tests/translations.spec.ts`. The type-check fails until it is.
+- Run the specs your change affects, and the full suite only to confirm something suite-wide. Scale `--workers` to the machine.
+- Never use snapshots. Never write unit tests for components.
